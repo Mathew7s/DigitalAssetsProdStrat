@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BNY Digital Asset Strategy & Commercialisation — Twin Simulator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+  :root{
+    --ink:#081420;
+    --panel:#0E2036;
+    --panel2:#122A45;
+    --line:#22405F;
+    --line-soft:#1A3350;
+    --text:#E7ECF2;
+    --sub:#8CA0B8;
+    --sub-dim:#5D7290;
+    --teal:#2FE6C6;
+    --teal-dim:#1B8F7C;
+    --amber:#F0A93B;
+    --amber-dim:#8A6220;
+    --coral:#F0715C;
+    --mono: 'IBM Plex Mono', 'SFMono-Regular', Menlo, monospace;
+    --sans: 'Space Grotesk', 'Inter', -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--ink);color:var(--text);font-family:var(--sans);}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #0F2740 0%, transparent 55%),
+      radial-gradient(900px 500px at 110% 10%, #0C2035 0%, transparent 50%),
+      var(--ink);
+    min-height:100vh;
+    padding:28px;
+  }
+
+  .wrap{max-width:1320px;margin:0 auto;}
+
+  /* HEADER */
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:22px;flex-wrap:wrap;border-bottom:1px solid var(--line-soft);padding-bottom:18px;}
+  .brand-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+  .dot-live{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px rgba(47,230,198,0.15);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--sub);}
+  h1{font-size:28px;font-weight:600;margin:4px 0 6px;letter-spacing:-0.01em;}
+  h1 span{color:var(--teal);}
+  .lede{color:var(--sub);font-size:13.5px;max-width:560px;line-height:1.5;}
+  .role-tags{display:flex;gap:8px;flex-wrap:wrap;}
+  .role-tag{font-family:var(--mono);font-size:10.5px;padding:6px 10px;border:1px solid var(--line);border-radius:20px;color:var(--sub);white-space:nowrap;}
+  .role-tag b{color:var(--text);font-weight:600;}
+  .author{text-align:right;font-family:var(--mono);font-size:11px;color:var(--sub-dim);line-height:1.6;}
+  .author b{color:var(--sub);font-weight:600;}
+
+  /* GRID */
+  .grid{display:grid;grid-template-columns:250px 1fr 300px;gap:16px;align-items:start;}
+  @media(max-width:1080px){.grid{grid-template-columns:1fr;}}
+
+  .panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line-soft);border-radius:10px;padding:18px;}
+  .panel h2{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--sub);margin:0 0 14px;display:flex;align-items:center;gap:8px;}
+  .panel h2::before{content:'';width:3px;height:12px;background:var(--teal);display:inline-block;border-radius:2px;}
+
+  /* LEFT: CONTROLS */
+  .field{margin-bottom:18px;}
+  .field label{display:block;font-size:12px;color:var(--sub);margin-bottom:8px;}
+  .seg{display:flex;flex-wrap:wrap;gap:6px;}
+  .seg button{flex:1 1 auto;background:transparent;border:1px solid var(--line);color:var(--sub);font-family:var(--mono);font-size:11px;padding:7px 8px;border-radius:6px;cursor:pointer;transition:.15s;}
+  .seg button:hover{border-color:var(--teal-dim);color:var(--text);}
+  .seg button.active{background:rgba(47,230,198,0.12);border-color:var(--teal);color:var(--teal);}
+  .slider-row{display:flex;align-items:center;gap:10px;}
+  input[type=range]{flex:1;accent-color:var(--teal);height:4px;}
+  .slider-val{font-family:var(--mono);font-size:12px;color:var(--teal);width:38px;text-align:right;}
+  .hint{font-size:10.5px;color:var(--sub-dim);margin-top:6px;line-height:1.5;}
+
+  /* CENTER: FLOW */
+  .flow-panel{min-height:520px;position:relative;overflow:hidden;}
+  .flow-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  svg{width:100%;height:400px;display:block;}
+  .node{fill:var(--panel2);stroke:var(--line);stroke-width:1.4;}
+  .node-label{font-family:var(--mono);font-size:10px;fill:var(--sub);text-anchor:middle;}
+  .node-title{font-family:var(--sans);font-size:11.5px;font-weight:600;fill:var(--text);text-anchor:middle;}
+  .rail{stroke:var(--line);stroke-width:1.4;fill:none;}
+  .rail-active{stroke:var(--teal-dim);}
+  .badge-ready{fill:var(--teal);}
+  .badge-partial{fill:var(--amber);}
+  .badge-block{fill:var(--coral);}
+  .particle{filter:drop-shadow(0 0 4px rgba(47,230,198,0.9));}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;padding-top:12px;border-top:1px solid var(--line-soft);}
+  .legend-item{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;color:var(--sub);}
+  .legend-dot{width:8px;height:8px;border-radius:50%;}
+
+  /* RIGHT: METRICS */
+  .metric{border-bottom:1px solid var(--line-soft);padding:12px 0;}
+  .metric:last-child{border-bottom:none;padding-bottom:0;}
+  .metric-top{display:flex;justify-content:space-between;align-items:baseline;}
+  .metric-label{font-size:11.5px;color:var(--sub);}
+  .metric-val{font-family:var(--mono);font-size:20px;font-weight:600;color:var(--text);}
+  .metric-val.teal{color:var(--teal);}
+  .metric-val.amber{color:var(--amber);}
+  .metric-bar{height:5px;background:var(--line-soft);border-radius:3px;margin-top:8px;overflow:hidden;}
+  .metric-bar-fill{height:100%;border-radius:3px;background:var(--teal);transition:width .4s ease;}
+  .metric-note{font-size:10.5px;color:var(--sub-dim);margin-top:6px;line-height:1.5;}
+
+  /* BOTTOM: ROADMAP MATRIX */
+  .lower{margin-top:16px;display:grid;grid-template-columns:1.1fr 1fr;gap:16px;}
+  @media(max-width:1080px){.lower{grid-template-columns:1fr;}}
+  .quad-wrap{position:relative;}
+  .quad-svg{width:100%;height:300px;}
+  .quad-label{font-family:var(--mono);font-size:9.5px;fill:var(--sub-dim);}
+  .bubble{cursor:pointer;transition:.15s;}
+  .bubble circle{fill:var(--panel2);stroke:var(--line);stroke-width:1.4;transition:.15s;}
+  .bubble.active circle{fill:rgba(47,230,198,0.18);stroke:var(--teal);}
+  .bubble text{font-family:var(--sans);font-size:10px;fill:var(--sub);text-anchor:middle;pointer-events:none;}
+  .bubble.active text{fill:var(--text);font-weight:600;}
+
+  .roadmap-list{display:flex;flex-direction:column;gap:8px;}
+  .rl-item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line-soft);border-radius:8px;font-size:12px;color:var(--sub);transition:.15s;}
+  .rl-item.active{border-color:var(--teal-dim);background:rgba(47,230,198,0.06);color:var(--text);}
+  .rl-rank{font-family:var(--mono);color:var(--teal);font-size:11px;width:22px;}
+  .rl-name{flex:1;padding:0 10px;}
+  .rl-score{font-family:var(--mono);font-size:11px;color:var(--sub-dim);}
+
+  footer{margin-top:22px;padding-top:16px;border-top:1px solid var(--line-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--sub-dim);}
+  footer b{color:var(--sub);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="brand-row"><span class="dot-live"></span><span class="eyebrow">Live Model · Interactive Capability Demonstration</span></div>
+      <h1>Digital Asset <span>Strategy &amp; Commercialisation</span> Twin</h1>
+      <div class="lede">Move the controls below and watch two things happen together: how ready a market is to launch a stablecoin/tokenised-deposit product, and how commercially reachable that product becomes. That link — engineering readiness driving go-to-market timing — is the core of both roles below.</div>
+      <div class="lede" style="margin-top:8px;font-size:12px;color:var(--sub-dim);">Every jurisdiction figure is sourced to a real 2026 regulatory milestone — see "Sources" at the bottom.</div>
+    </div>
+    <div>
+      <div class="role-tags">
+        <div class="role-tag">Mapped to <b>SVP, Digital Assets Cash, Collateral, Payments Product</b></div>
+        <div class="role-tag">Mapped to <b>SVP, Digital Assets Product Strategy &amp; Commercialisation</b></div>
+      </div>
+      <div class="author" style="margin-top:10px;">Prepared by <b>Santosh Mathew</b> · Zurich<br>Payments &amp; Digital Asset Product Leadership</div>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <!-- LEFT CONTROLS -->
+    <div class="panel">
+      <h2>Scenario Controls</h2>
+
+      <div class="field">
+        <label>EMEA jurisdiction</label>
+        <div class="seg" id="jurisSeg">
+          <button data-j="ch" class="active">CH</button>
+          <button data-j="eu">EU · MiCA</button>
+          <button data-j="uk">UK · FCA</button>
+          <button data-j="ae">UAE · ADGM</button>
+        </div>
+        <div class="hint" id="jurisHint">Switzerland: workable today via FINMA case-by-case review under the 2021 DLT Act (first DLT trading licence granted 2025). A dedicated stablecoin licence category is expected in 2027.</div>
+      </div>
+
+      <div class="field">
+        <label>Client segment focus</label>
+        <div class="seg" id="segSeg">
+          <button data-s="inst" class="active">Institutional</button>
+          <button data-s="corp">Corporate Treasury</button>
+          <button data-s="fi">Fund &amp; FI</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>How real-time is your flow? <span class="slider-val" id="throughVal">62%</span></label>
+        <div class="slider-row">
+          <input type="range" id="throughput" min="10" max="100" value="62">
+        </div>
+        <div class="hint">How much of your payment volume settles instantly (RTP, SEPA Instant — mandatory EU-wide since Jan 2025) vs. overnight batch (ACH, RTGS).</div>
+      </div>
+
+      <div class="field">
+        <label>How fast are you pushing to market? <span class="slider-val" id="commVal">45%</span></label>
+        <div class="slider-row">
+          <input type="range" id="commercial" min="10" max="100" value="45">
+        </div>
+        <div class="hint">Pricing incentives, client onboarding pace, and how loudly you publish thought leadership.</div>
+      </div>
+
+      <div class="field" style="margin-bottom:0;">
+        <label>Which rails can you settle against?</label>
+        <div class="seg" id="railSeg">
+          <button data-r="ach" class="active">ACH</button>
+          <button data-r="swift" class="active">SWIFT</button>
+          <button data-r="rtp" class="active">RTP</button>
+          <button data-r="card">Card Nets</button>
+        </div>
+        <div class="hint">Click a rail to turn it on/off. Fewer rails = simpler compliance, but a smaller reach.</div>
+      </div>
+    </div>
+
+    <!-- CENTER FLOW -->
+    <div class="panel flow-panel">
+      <div class="flow-head">
+        <h2 style="margin:0;">Settlement Flow — Live</h2>
+        <span class="eyebrow" id="flowState">STABLE</span>
+      </div>
+      <svg viewBox="0 0 900 380" id="flowSvg">
+        <!-- rails: client -> hub -> 4 rails -> settlement -->
+        <path id="p-client" class="rail rail-active" d="M90,190 C160,190 170,190 230,190"/>
+        <path id="p-ach"   class="rail" d="M400,190 C470,190 470,70 560,70"/>
+        <path id="p-swift" class="rail" d="M400,190 C470,190 470,140 560,140"/>
+        <path id="p-rtp"   class="rail" d="M400,190 C470,190 470,230 560,230"/>
+        <path id="p-card"  class="rail" d="M400,190 C470,190 470,300 560,300"/>
+        <path id="s-ach"   class="rail" d="M560,70 C700,70 700,190 800,190"/>
+        <path id="s-swift" class="rail" d="M560,140 C700,140 700,190 800,190"/>
+        <path id="s-rtp"   class="rail" d="M560,230 C700,230 700,190 800,190"/>
+        <path id="s-card"  class="rail" d="M560,300 C700,300 700,190 800,190"/>
+
+        <!-- client node -->
+        <g transform="translate(90,190)">
+          <rect x="-70" y="-32" width="140" height="64" rx="10" class="node"/>
+          <text class="node-title" y="-6">Institutional</text>
+          <text class="node-label" y="12">client demand</text>
+        </g>
+
+        <!-- hub node -->
+        <g transform="translate(315,190)">
+          <rect x="-85" y="-40" width="170" height="80" rx="12" class="node" stroke="#2FE6C6" stroke-width="1.6"/>
+          <text class="node-title" y="-14" fill="#E7ECF2">Digital Asset Rail Hub</text>
+          <text class="node-label" y="4">stablecoin · tokenised deposit</text>
+          <text class="node-label" id="readyLabel" y="20">readiness —</text>
+        </g>
+
+        <!-- rail nodes -->
+        <g id="rail-ach" transform="translate(560,70)">
+          <rect x="-45" y="-18" width="90" height="36" rx="8" class="node"/>
+          <text class="node-label" y="5">ACH</text>
+        </g>
+        <g id="rail-swift" transform="translate(560,140)">
+          <rect x="-45" y="-18" width="90" height="36" rx="8" class="node"/>
+          <text class="node-label" y="5">SWIFT</text>
+        </g>
+        <g id="rail-rtp" transform="translate(560,230)">
+          <rect x="-45" y="-18" width="90" height="36" rx="8" class="node"/>
+          <text class="node-label" y="5">RTP</text>
+        </g>
+        <g id="rail-card" transform="translate(560,300)">
+          <rect x="-45" y="-18" width="90" height="36" rx="8" class="node"/>
+          <text class="node-label" y="5">CARD NETS</text>
+        </g>
+
+        <!-- settlement node -->
+        <g transform="translate(825,190)">
+          <rect x="-65" y="-34" width="130" height="68" rx="10" class="node"/>
+          <text class="node-title" y="-8">Settlement</text>
+          <text class="node-label" y="10" id="settleLabel">cash + collateral</text>
+        </g>
+
+        <!-- particles, populated by JS via animateMotion -->
+        <g id="particles"></g>
+      </svg>
+
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#2FE6C6;"></span> Rail active &amp; regulator-cleared</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#F0A93B;"></span> Active, conditional / pilot regime</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#2A3D52;"></span> Rail disabled in scenario</div>
+      </div>
+    </div>
+
+    <!-- RIGHT METRICS -->
+    <div class="panel">
+      <h2>Twin Readout</h2>
+      <div class="hint" style="margin-top:-6px;margin-bottom:14px;">Updates instantly as you move the controls.</div>
+
+      <div class="metric">
+        <div class="metric-top"><span class="metric-label">Regulatory readiness</span><span class="metric-val teal" id="mReady">78%</span></div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="mReadyBar" style="width:78%;"></div></div>
+        <div class="metric-note" id="mReadyNote">Based on jurisdiction stance + active rail count.</div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-top"><span class="metric-label">Rails connected</span><span class="metric-val" id="mInterop">3 / 4</span></div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="mInteropBar" style="width:75%;background:#8CA0B8;"></div></div>
+        <div class="metric-note">More connected rails = more places the product can settle.</div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-top"><span class="metric-label">Est. time-to-market</span><span class="metric-val amber" id="mTTM">7–9 mo</span></div>
+        <div class="metric-note">Rises with jurisdiction complexity, falls as active-rail scope narrows.</div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-top"><span class="metric-label">Market reach score</span><span class="metric-val" id="mReach">54</span></div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="mReachBar" style="width:54%;background:#F0715C;"></div></div>
+        <div class="metric-note">How many clients this combination could realistically reach.</div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-top"><span class="metric-label">Roadmap score</span><span class="metric-val teal" id="mRoadmap">0 pts</span></div>
+        <div class="metric-note">Adds up as you select initiatives below — higher is a stronger roadmap.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOWER: ROADMAP MATRIX -->
+  <div class="lower">
+    <div class="panel quad-wrap">
+      <h2>Which initiatives should the roadmap include?</h2>
+      <svg class="quad-svg" viewBox="0 0 480 300" id="quadSvg">
+        <line x1="60" y1="10" x2="60" y2="260" stroke="#22405F"/>
+        <line x1="60" y1="260" x2="460" y2="260" stroke="#22405F"/>
+        <line x1="260" y1="10" x2="260" y2="260" stroke="#1A3350" stroke-dasharray="3,4"/>
+        <line x1="60" y1="135" x2="460" y2="135" stroke="#1A3350" stroke-dasharray="3,4"/>
+        <text class="quad-label" x="64" y="24">high alignment</text>
+        <text class="quad-label" x="64" y="252">low alignment</text>
+        <text class="quad-label" x="380" y="252">high profit</text>
+        <text class="quad-label" x="30" y="140" transform="rotate(-90 30 140)">strategic fit →</text>
+        <text class="quad-label" x="250" y="278">profit potential →</text>
+        <g id="bubbles"></g>
+      </svg>
+      <div class="hint" style="margin-top:4px;">Click a bubble to add or remove it from your roadmap. Top-right = highest value.</div>
+    </div>
+
+    <div class="panel">
+      <h2>Ranked Roadmap (selected)</h2>
+      <div class="roadmap-list" id="roadmapList"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px;">
+    <h2>Sources behind the numbers</h2>
+    <div class="hint" style="line-height:1.7;">
+      <b style="color:var(--sub);">EU:</b> MiCA fully in force 1 Jul 2026 (ESMA); ~17% of EU crypto firms fully authorised as of May 2026; 8 MiCA-compliant euro stablecoins as of Jun 2026.<br>
+      <b style="color:var(--sub);">UK:</b> FCA finalised stablecoin rulebook PS26/10 (30 Jun 2026); authorisation gateway opens 30 Sep 2026 – 28 Feb 2027; full regime commences 25 Oct 2027.<br>
+      <b style="color:var(--sub);">Switzerland:</b> DLT Act in force since 2021 (first DLT trading licence, BX Digital, Mar 2025); FinIA reform consultation closed 6 Feb 2026, dedicated stablecoin licence expected 2027.<br>
+      <b style="color:var(--sub);">UAE:</b> VARA Rulebook v2.0 (Jun 2025); ADGM/FSRA stablecoin framework expanded 1 Jan 2026; CBUAE Payment Token Services Regulation already licensing AED-backed stablecoins (Zand AED, RAKBANK, USDU).<br>
+      <b style="color:var(--sub);">EU real-time rails:</b> SEPA Instant receiving mandatory since 9 Jan 2025, sending since Oct 2025 (Instant Payments Regulation).
+    </div>
+  </div>
+
+  <footer>
+    <div><b>How to read this:</b> the coefficients that turn these facts into a score (e.g. how much a UK delay lowers "market reach") are my own simplified model, not official BNY methodology — built to show how I'd reason through the tradeoff, not to forecast it precisely.</div>
+    <div><b>Contact:</b> matzjohnsan@gmail.com · +41 (0) 765 077 958 · Zurich</div>
+  </footer>
+
+</div>
+
+<script>
+// ---------- state ----------
+const state = {
+  juris: 'ch',
+  segment: 'inst',
+  throughput: 62,
+  commercial: 45,
+  rails: {ach:true, swift:true, rtp:true, card:false},
+  selected: new Set(['stable','deposit','crossborder'])
+};
+
+const jurisData = {
+  ch: {ready:0.82, ttmBase:5, hint:'Switzerland: workable today via FINMA case-by-case review under the 2021 DLT Act (first DLT trading licence granted 2025). A dedicated stablecoin licence category is expected in 2027.'},
+  eu: {ready:0.66, ttmBase:9, hint:'EU: MiCA is fully in force since July 2026, but only ~17% of crypto firms hold full authorisation and just 8 euro stablecoins are MiCA-compliant so far — the rulebook is ready, the market is still catching up.'},
+  uk: {ready:0.52, ttmBase:12, hint:'UK: FCA finalised its stablecoin rulebook in June 2026, but the licence application window only opens Sept 2026 and the full regime doesn\u2019t commence until Oct 2027 — clearest rules, longest runway.'},
+  ae: {ready:0.85, ttmBase:5, hint:'UAE: already the most operationally live — regulated stablecoins (Zand AED, RAKBANK, USDU) are issuing today under VARA/ADGM/CBUAE, with 4\u20139 month licensing.'}
+};
+// Sources: ESMA MiCA transitional deadline (1 Jul 2026) & CASP authorisation data (May 2026);
+// FCA PS26/10 stablecoin rulebook (30 Jun 2026) & authorisation gateway (30 Sep 2026 \u2013 28 Feb 2027; full regime 25 Oct 2027);
+// FINMA DLT Act (2021) & first DLT licence (BX Digital, Mar 2025); FinIA reform consultation closed 6 Feb 2026, in force ~2027;
+// UAE CBUAE Payment Token Services Regulation, VARA Rulebook v2.0 (Jun 2025), ADGM FSRA stablecoin framework (expanded 1 Jan 2026).
+
+const initiatives = [
+  {id:'stable', name:'Stablecoin Settlement', x:0.82, y:0.78, size:22},
+  {id:'deposit', name:'Tokenised Deposits', x:0.68, y:0.85, size:20},
+  {id:'crossborder', name:'Cross-Border Rails', x:0.75, y:0.55, size:19},
+  {id:'collateral', name:'Collateral Mobility', x:0.55, y:0.70, size:17},
+  {id:'card', name:'Card Network Bridge', x:0.40, y:0.35, size:14},
+  {id:'custody', name:'Digital Custody Layer', x:0.30, y:0.60, size:15}
+];
+
+// ---------- render: quadrant bubbles ----------
+const bubblesG = document.getElementById('bubbles');
+function renderBubbles(){
+  bubblesG.innerHTML='';
+  initiatives.forEach(it=>{
+    const cx = 60 + it.x*400;
+    const cy = 260 - it.y*250;
+    const active = state.selected.has(it.id);
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('class','bubble'+(active?' active':''));
+    g.setAttribute('transform',`translate(${cx},${cy})`);
+    g.innerHTML = `<circle r="${it.size}"></circle><text y="${it.size+13}">${it.name}</text>`;
+    g.addEventListener('click',()=>{
+      if(state.selected.has(it.id)) state.selected.delete(it.id); else state.selected.add(it.id);
+      renderBubbles(); renderRoadmap(); renderMetrics();
+    });
+    bubblesG.appendChild(g);
+  });
+}
+
+function renderRoadmap(){
+  const list = document.getElementById('roadmapList');
+  const items = initiatives.filter(i=>state.selected.has(i.id))
+    .map(i=>({...i, score: Math.round(i.x*100*i.y)}))
+    .sort((a,b)=>b.score-a.score);
+  list.innerHTML = items.length? items.map((it,idx)=>`
+    <div class="rl-item active">
+      <span class="rl-rank">${String(idx+1).padStart(2,'0')}</span>
+      <span class="rl-name">${it.name}</span>
+      <span class="rl-score">${it.score} pts</span>
+    </div>`).join('') : '<div class="hint">No initiatives selected — click bubbles above to build the roadmap.</div>';
+  const total = items.reduce((s,i)=>s+i.score,0);
+  document.getElementById('mRoadmap').textContent = total + ' pts';
+}
+
+// ---------- render: flow rails ----------
+function activeRailCount(){ return Object.values(state.rails).filter(Boolean).length; }
+
+function renderRails(){
+  const map = {ach:['p-ach','s-ach','rail-ach'], swift:['p-swift','s-swift','rail-swift'], rtp:['p-rtp','s-rtp','rail-rtp'], card:['p-card','s-card','rail-card']};
+  Object.entries(map).forEach(([k,ids])=>{
+    const on = state.rails[k];
+    const [p,s,node] = ids;
+    [p,s].forEach(id=>{
+      const el = document.getElementById(id);
+      el.classList.toggle('rail-active', on);
+      el.style.opacity = on? '1':'0.25';
+    });
+    const rect = document.querySelector('#'+node+' rect');
+    rect.style.stroke = on ? '#2FE6C6' : '#22405F';
+    rect.style.opacity = on ? '1' : '0.4';
+  });
+}
+
+// particles along active rails
+let particleTimer;
+function spawnParticles(){
+  const g = document.getElementById('particles');
+  g.innerHTML='';
+  const activePaths = ['p-client'];
+  Object.entries(state.rails).forEach(([k,on])=>{ if(on){ activePaths.push('p-'+k); activePaths.push('s-'+k);} });
+  activePaths.forEach((pid,i)=>{
+    const path = document.getElementById(pid);
+    if(!path) return;
+    const dur = 1.6 + (i%3)*0.4;
+    const circ = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circ.setAttribute('r','3.4');
+    circ.setAttribute('class','particle');
+    circ.setAttribute('fill','#2FE6C6');
+    const anim = document.createElementNS('http://www.w3.org/2000/svg','animateMotion');
+    anim.setAttribute('dur', dur+'s');
+    anim.setAttribute('repeatCount','indefinite');
+    anim.setAttribute('begin', (i*0.25)+'s');
+    const mpath = document.createElementNS('http://www.w3.org/2000/svg','mpath');
+    mpath.setAttributeNS('http://www.w3.org/1999/xlink','href','#'+pid);
+    mpath.setAttribute('href','#'+pid);
+    anim.appendChild(mpath);
+    circ.appendChild(anim);
+    g.appendChild(circ);
+  });
+}
+
+// ---------- metrics ----------
+function renderMetrics(){
+  const j = jurisData[state.juris];
+  const railBonus = (activeRailCount()-1)*0.03;
+  const ready = Math.min(0.97, Math.max(0.35, j.ready + railBonus - (state.throughput<30?0.06:0)));
+  document.getElementById('mReady').textContent = Math.round(ready*100)+'%';
+  document.getElementById('mReadyBar').style.width = Math.round(ready*100)+'%';
+  document.getElementById('mReadyBar').style.background = ready>0.75?'#2FE6C6':(ready>0.55?'#F0A93B':'#F0715C');
+  document.getElementById('mReadyNote').textContent = `${j.hint}`;
+  document.getElementById('readyLabel').textContent = 'readiness '+Math.round(ready*100)+'%';
+
+  const interop = activeRailCount();
+  document.getElementById('mInterop').textContent = interop+' / 4';
+  document.getElementById('mInteropBar').style.width = (interop/4*100)+'%';
+
+  const ttm = Math.max(3, Math.round(j.ttmBase - (interop-2)*0.6 + (state.commercial>70?1:0)));
+  document.getElementById('mTTM').textContent = ttm+'–'+(ttm+2)+' mo';
+
+  const segMult = state.segment==='inst'?1.0:(state.segment==='corp'?0.85:0.92);
+  const reach = Math.min(99, Math.round((state.commercial*0.55 + state.throughput*0.2 + interop*8) * segMult / 1.15));
+  document.getElementById('mReach').textContent = reach;
+  document.getElementById('mReachBar').style.width = reach+'%';
+
+  document.getElementById('flowState').textContent = ready>0.75 && interop>=3 ? 'STABLE' : (ready>0.55?'MONITOR':'CONSTRAINED');
+  document.getElementById('flowState').style.color = ready>0.75 && interop>=3 ? '#2FE6C6' : (ready>0.55?'#F0A93B':'#F0715C');
+}
+
+// ---------- controls wiring ----------
+document.querySelectorAll('#jurisSeg button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#jurisSeg button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    state.juris = btn.dataset.j;
+    document.getElementById('jurisHint').textContent = jurisData[state.juris].hint;
+    renderMetrics();
+  });
+});
+document.querySelectorAll('#segSeg button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#segSeg button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    state.segment = btn.dataset.s;
+    renderMetrics();
+  });
+});
+document.querySelectorAll('#railSeg button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const key = btn.dataset.r;
+    state.rails[key] = !state.rails[key];
+    btn.classList.toggle('active', state.rails[key]);
+    renderRails(); spawnParticles(); renderMetrics();
+  });
+});
+document.getElementById('throughput').addEventListener('input', e=>{
+  state.throughput = +e.target.value;
+  document.getElementById('throughVal').textContent = state.throughput+'%';
+  renderMetrics();
+});
+document.getElementById('commercial').addEventListener('input', e=>{
+  state.commercial = +e.target.value;
+  document.getElementById('commVal').textContent = state.commercial+'%';
+  renderMetrics();
+});
+
+// ---------- init ----------
+renderBubbles();
+renderRoadmap();
+renderRails();
+spawnParticles();
+renderMetrics();
+</script>
+</body>
+</html>
